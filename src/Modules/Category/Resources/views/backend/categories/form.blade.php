@@ -30,10 +30,7 @@
                     </a>
                 </figure>
             </div>
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" value="image_remove" id="image_remove" name="image_remove" />
-                <label class="form-check-label" for="image_remove">Remove this image</label>
-            </div>
+            <x-cube::checkbox name="image_remove" value="image_remove">{{ __('Remove this image') }}</x-cube::checkbox>
         </div>
     @endif
 </div>

@@ -1,44 +1,36 @@
 <div>
     {{-- Validation Summary --}}
     @if ($errors->any())
-        <div class="mb-4 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
-            <i class="fas fa-exclamation-triangle mt-0.5 shrink-0"></i>
-            <div>
-                <p class="font-semibold">{{ __('Please fix the following errors:') }}</p>
-                <ul class="mt-1 list-disc list-inside space-y-0.5">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
+        <x-cube::alert type="danger" :dismissible="false">
+            <p class="font-semibold">{{ __('Please fix the following errors:') }}</p>
+            <ul class="mt-1 list-disc list-inside space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </x-cube::alert>
     @endif
 
     @error('general')
-        <div class="mb-4 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
-            <i class="fas fa-exclamation-triangle mt-0.5 shrink-0"></i>
-            {{ $message }}
-        </div>
+        <x-cube::alert type="danger" :dismissible="false">{{ $message }}</x-cube::alert>
     @enderror
 
     {{-- Form Mode Indicator --}}
     @if ($menuItem)
-        <div class="mb-5 flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
-            <i class="fas fa-edit mt-0.5 shrink-0"></i>
-            <div>
-                {{ __('Editing menu item:') }} <strong>{{ $menuItem->name }}</strong>
-                <p class="mt-0.5 text-xs opacity-75">
-                    {{ __('Created:') }} {{ $menuItem->created_at->format('M j, Y') }}
-                    &middot;
-                    {{ __('Last updated:') }} {{ $menuItem->updated_at->diffForHumans() }}
-                </p>
-            </div>
-        </div>
+        <x-cube::alert type="info" :dismissible="false">
+            <i class="fas fa-edit mr-1"></i>
+            {{ __('Editing menu item:') }} <strong>{{ $menuItem->name }}</strong>
+            <span class="mt-0.5 ml-2 text-xs opacity-75">
+                {{ __('Created:') }} {{ $menuItem->created_at->format('M j, Y') }}
+                &middot;
+                {{ __('Last updated:') }} {{ $menuItem->updated_at->diffForHumans() }}
+            </span>
+        </x-cube::alert>
     @else
-        <div class="mb-5 flex items-start gap-3 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400">
-            <i class="fas fa-plus-circle mt-0.5 shrink-0"></i>
+        <x-cube::alert type="success" :dismissible="false">
+            <i class="fas fa-plus-circle mr-1"></i>
             {{ __('Creating new menu item') }}
-        </div>
+        </x-cube::alert>
     @endif
 
     {{-- ── Section: Basic Information ───────────────────────────────── --}}
@@ -368,6 +360,7 @@
 
     {{-- ── Form Actions ─────────────────────────────────────────────── --}}
     <div class="flex flex-wrap items-center gap-3 border-t border-gray-200 pt-5 dark:border-gray-700">
+        {{-- Save button kept as raw button for wire:loading state management --}}
         <button
             type="button"
             wire:click="save"
@@ -385,46 +378,42 @@
         </button>
 
         @if (! $menuItem)
-            <button
-                type="button"
-                wire:click="resetForm"
-                class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
-            >
-                <i class="fas fa-undo"></i>
+            <x-cube::button type="button" variant="secondary" wire:click="resetForm">
+                <i class="fas fa-undo mr-1"></i>
                 {{ __('Reset Form') }}
-            </button>
+            </x-cube::button>
         @endif
 
         @if ($menuItem)
-            <a
+            <x-cube::button-link
                 href="{{ route('backend.menuitems.show', $menuItem) }}"
+                variant="info"
                 wire:navigate
-                class="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-medium text-white hover:bg-sky-600"
             >
-                <i class="fas fa-eye"></i>
+                <i class="fas fa-eye mr-1"></i>
                 {{ __('View') }}
-            </a>
+            </x-cube::button-link>
         @endif
 
         <div class="ml-auto">
             @if ($menu_id)
-                <a
+                <x-cube::button-link
                     href="{{ route('backend.menus.show', $menu_id) }}"
+                    variant="secondary"
                     wire:navigate
-                    class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
                 >
-                    <i class="fas fa-times-circle"></i>
+                    <i class="fas fa-times-circle mr-1"></i>
                     {{ __('Cancel') }}
-                </a>
+                </x-cube::button-link>
             @else
-                <a
+                <x-cube::button-link
                     href="{{ route('backend.menuitems.index') }}"
+                    variant="secondary"
                     wire:navigate
-                    class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
                 >
-                    <i class="fas fa-times-circle"></i>
+                    <i class="fas fa-times-circle mr-1"></i>
                     {{ __('Cancel') }}
-                </a>
+                </x-cube::button-link>
             @endif
         </div>
     </div>
