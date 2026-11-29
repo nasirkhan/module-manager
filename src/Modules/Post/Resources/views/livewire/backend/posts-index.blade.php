@@ -23,11 +23,8 @@
             @forelse ($posts as $post)
                 <tr class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
                     <td class="px-4 py-3 text-gray-900 dark:text-white">{{ $post->id }}</td>
-                    <td class="px-4 py-3">
-                        <a
-                            href="{{ route('backend.posts.show', $post) }}"
-                            class="font-semibold text-gray-900 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400"
-                        >{{ $post->name }}</a>
+                    <td class="px-4 py-3 font-semibold">
+                        <x-cube::link href="{{ route('backend.posts.show', $post) }}">{{ $post->name }}</x-cube::link>
                     </td>
                     <td class="px-4 py-3">{{ $post->slug }}</td>
                     <td class="px-4 py-3">{{ $post->category_name ?? '—' }}</td>
