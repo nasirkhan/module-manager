@@ -260,29 +260,53 @@ class MenuItem extends BaseModel
 
     /**
      * Check if user has permission to see this menu item.
+     *
+     * Logic:
+     *  - No permissions AND no roles → hidden from all authenticated users.
+     *    Gate::before in AppServiceProvider transparently bypasses this for super admin
+     *    (they can('__admin_only__') hits Gate::before → true).
+     *  - Permissions set → passes if user has ANY one (via Laravel Gate, respects Gate::before).
+     *  - Roles set       → passes if user has ANY one (via Spatie hasRole).
+     *  - Both set        → passes if EITHER group passes (OR logic).
      */
     public function userCanSee($user = null): bool
     {
         $user = $user ?? Auth::user();
 
-        // If not authenticated, only show items with no permissions
+        // Guests never see any menu items
         if (! $user) {
-            return ! $this->permissions || empty($this->permissions);
+            return false;
         }
 
-        // Check permissions - user needs ANY of the required permissions (OR logic)
-        if ($this->permissions && is_array($this->permissions) && ! empty($this->permissions)) {
+        $hasPermissions = $this->permissions && is_array($this->permissions) && ! empty($this->permissions);
+        $hasRoles = $this->roles && is_array($this->roles) && ! empty($this->roles);
+
+        // No explicit access configured: use a Gate sentinel so Gate::before can authorize
+        // super admin automatically. Any non-super-admin fails because '__admin_only__'
+        // is not a Spatie permission, so Gate falls through to false.
+        if (! $hasPermissions && ! $hasRoles) {
+            return $user->can('__admin_only__');
+        }
+
+        // Check permissions via Laravel Gate (Gate::before gives super admin automatic access)
+        if ($hasPermissions) {
             foreach ($this->permissions as $permission) {
                 if ($user->can($permission)) {
-                    return true; // User has at least one required permission
+                    return true;
                 }
             }
-
-            return false; // User doesn't have any of the required permissions
         }
 
-        // If no permissions specified, authenticated user can see it
-        return true;
+        // Check roles via Spatie
+        if ($hasRoles) {
+            foreach ($this->roles as $role) {
+                if ($user->hasRole($role)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
