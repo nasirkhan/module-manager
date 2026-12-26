@@ -172,26 +172,9 @@ class Menu extends BaseModel
                 ->orderBy('sort_order', 'asc')
                 ->get();
 
-            // Filter items by user permissions
-            $accessibleItems = $allMenuItems->filter(function ($item) use ($user) {
-                if (! $user) {
-                    return ! $item->permissions || empty($item->permissions);
-                }
-
-                if (! $item->permissions || empty($item->permissions)) {
-                    return true;
-                }
-
-                if (is_array($item->permissions)) {
-                    foreach ($item->permissions as $permission) {
-                        if ($user->can($permission)) {
-                            return true;
-                        }
-                    }
-                }
-
-                return false;
-            });
+            // Filter items using MenuItem::userCanSee() — single source of truth for
+            // permission + role checks (respects Gate::before super-admin bypass).
+            $accessibleItems = $allMenuItems->filter(fn ($item) => $item->userCanSee($user));
 
             // Build hierarchical structure
             $itemsByMenu = $accessibleItems->groupBy('menu_id');

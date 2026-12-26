@@ -325,6 +325,12 @@ class MenuItemComponent extends Component
                 logUserAccess('MenuItem Store | Id: '.$menuItem->id);
             }
 
+            // Invalidate the cache for this menu's location so changes appear immediately
+            $location = Menu::where('id', $this->menu_id)->value('location');
+            if ($location) {
+                Menu::clearMenuCache($location);
+            }
+
             session()->flash('flash_success', $message);
 
             return redirect()->route($route, $params);
